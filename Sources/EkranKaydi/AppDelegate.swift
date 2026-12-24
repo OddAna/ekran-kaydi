@@ -23,6 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var terminateAfterSaving = false
     /// Kayıt sürerken mikrofonun gerçekte açık olup olmadığı (ayar açık olsa da izin yoksa kapalı başlar).
     private var liveMicrophone = false
+    /// Ekran o an yakalanamadığında (ör. Zoom toplantısı sırasında) kaç kez yeniden denendi.
+    private var screenBusyRetries = 0
+    private static let maxScreenBusyRetries = 2
     private let log = Logger(subsystem: "app.ekrankaydi.menubar", category: "kayit")
 
     // MARK: Yaşam döngüsü
@@ -42,6 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             #endif
         }
         updateStatusButton()
+        log.notice("açılış: ekran kaydı izni \(CGPreflightScreenCaptureAccess() ? "var" : "yok", privacy: .public)")
+        if CommandLine.arguments.contains("--kayit-basla") {
+            log.notice("komut satırı: --kayit-basla, kayıt kendiliğinden başlatılıyor")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.startRecording() }
+        }
         #if DEBUG
         DebugAutotest.runIfRequested(
             statusItem: statusItem,
@@ -280,10 +288,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if let error {
                     self.phase = .idle
                     self.updateStatusButton()
+                    if self.retryIfScreenBusy(error) { return }
+                    self.screenBusyRetries = 0
                     self.showStartError(error)
                     self.completePendingTermination()
                     return
                 }
+                self.screenBusyRetries = 0
                 self.liveMicrophone = useMicrophone
                 self.phase = .recording(startedAt: Date())
                 self.startTimer()
@@ -482,7 +493,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         timer = nil
     }
 
+    /// Ekran o an yakalanamadıysa (ör. Zoom toplantısı sırasında macOS yakalamayı bir an vermedi)
+    /// bir saniye arayla yeniden dener. İzin yokluğu bu yola girmez.
+    private func retryIfScreenBusy(_ error: Error) -> Bool {
+        guard
+            let recordingError = error as? RecordingError,
+            case .screenBusy = recordingError,
+            screenBusyRetries < Self.maxScreenBusyRetries
+        else {
+            return false
+        }
+        screenBusyRetries += 1
+        log.notice("ekran o an yakalanamadı, yeniden denenecek (\(self.screenBusyRetries)/\(Self.maxScreenBusyRetries))")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.startRecording()
+        }
+        return true
+    }
+
     private func showStartError(_ error: Error) {
+        log.error("kayıt başlatılamadı: \(error.localizedDescription, privacy: .public)")
         if let recordingError = error as? RecordingError, recordingError == .screenPermissionMissing {
             let alert = NSAlert()
             alert.messageText = "Ekran kaydı izni gerekiyor"

@@ -168,6 +168,13 @@ final class MovieWriter {
         if lastVideoTime.isValid, CMTimeCompare(time, lastVideoTime) <= 0 {
             return
         }
+        // Encoder bir an meşgulse kare hemen düşürülmez; kısa süre beklenir (en çok 100 ms, bir kare süresinin
+        // üç katı). Eskiden burada beklemeden dönülüyordu ve yoğun anda tek tük kare eksiliyordu.
+        var waitedMilliseconds = 0
+        while !videoInput.isReadyForMoreMediaData, waitedMilliseconds < 100 {
+            usleep(5_000)
+            waitedMilliseconds += 5
+        }
         guard videoInput.isReadyForMoreMediaData else { return }
         if videoInput.append(sampleBuffer) {
             lastVideoTime = time

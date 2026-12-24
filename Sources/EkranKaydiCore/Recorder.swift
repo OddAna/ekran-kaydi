@@ -29,6 +29,8 @@ public enum RecordingError: LocalizedError, Equatable {
     case notRecording
     case displayNotFound
     case screenPermissionMissing
+    /// İzin var ama macOS o an ekranı yakalamaya vermedi (başka bir uygulama ekranı paylaşıyor olabilir).
+    case screenBusy(String)
     case microphoneUnavailable
     case startFailed(String)
     case writeFailed(String)
@@ -44,6 +46,8 @@ public enum RecordingError: LocalizedError, Equatable {
             return "Seçilen ekran bulunamadı. Menüden ekranı yeniden seçin."
         case .screenPermissionMissing:
             return "Ekran kaydı izni yok. Sistem Ayarları › Gizlilik ve Güvenlik › Ekran Kaydı bölümünden izin verin."
+        case let .screenBusy(detail):
+            return "Ekran o an yakalanamadı (\(detail)). Ekranı o sırada başka bir uygulama kullanıyor olabilir (Zoom toplantısı gibi); birkaç saniye sonra yeniden deneyin."
         case .microphoneUnavailable:
             return "Mikrofon bulunamadı ya da açılamadı."
         case let .startFailed(detail):

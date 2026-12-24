@@ -337,12 +337,16 @@ public final class ScreenCaptureKitRecorder: NSObject, ScreenRecorder {
         guard let error else {
             return RecordingError.startFailed("Ekran listesi alınamadı.")
         }
-        let nsError = error as NSError
-        if nsError.domain == SCStreamErrorDomain, nsError.code == SCStreamError.Code.userDeclined.rawValue {
-            return RecordingError.screenPermissionMissing
-        }
+        // Tek gerçek izin yokluğu bu: macOS ekran kaydı izni hiç verilmemiş.
         if !CGPreflightScreenCaptureAccess() {
             return RecordingError.screenPermissionMissing
+        }
+        // İzin var ama macOS o an yakalamayı vermedi. ScreenCaptureKit bunu "userDeclined" (-3801) diye
+        // bildiriyor; ekranı o sırada başka bir uygulama (ör. Zoom toplantısı ya da paylaşımı) kullanıyor olabilir.
+        // Eskiden bu da "izin yok" sanılıp kullanıcıya Sistem Ayarları gösteriliyordu.
+        let nsError = error as NSError
+        if nsError.domain == SCStreamErrorDomain, nsError.code == SCStreamError.Code.userDeclined.rawValue {
+            return RecordingError.screenBusy(error.localizedDescription)
         }
         return RecordingError.startFailed(error.localizedDescription)
     }

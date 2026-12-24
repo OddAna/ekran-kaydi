@@ -93,6 +93,10 @@ Dosya QuickTime Player'da açılır, olduğu gibi WhatsApp'a, Drive'a ya da YouT
 
 - **Kayıtta bilgisayarın sesi yok:** Menüde **Bilgisayarın sesi** işaretli mi bak. Yanında "macOS 13 ve üstü gerekir" yazıyorsa bu Mac'in macOS'u sistem sesine izin vermiyor; macOS'u güncellemek gerekir.
 - **"Ekran kaydı izni gerekiyor" uyarısı:** 4. adımı yeniden yap, sonra uygulamadan çıkıp yeniden aç.
+- **Zoom toplantısı sırasında kayıt başlamıyor:** Zoom'un kendi kayıt düğmesi toplantı sahibinden izin ister; bu
+  uygulama **senin ekranını** kaydeder, Zoom'dan izin gerekmez. macOS ekranı o an yakalamayı bir an vermediyse
+  uygulama bir saniye arayla iki kez kendisi yeniden dener. Yine olmazsa Zoom'da ekran paylaşımını kapatıp
+  **Kaydı Başlat**'a tekrar bas.
 - **macOS ara sıra "ekranına erişmeye devam etsin mi" diye soruyor:** Bu macOS 15'in olağan hatırlatmasıdır; **İzin Ver** de.
 - **Kayıt sürerken ekranın üst köşesinde mor/renkli bir simge var:** macOS ekranın kaydedildiğini gösteriyor; normaldir.
 - **Kayıt sürerken kulaklık ya da AirPods takıldı/çıkarıldı:** Kayıt durmaz. Mikrofon macOS'un o anki

@@ -47,8 +47,8 @@ Kurulum ve ilk kullanım adım adım: [KURULUM.md](KURULUM.md).
 Gerekli: Xcode (27 ile denendi). Ek paket yok.
 
 ```sh
-sh scripts/build-app.sh 1.1.0 2
-# dist/Ekran Kaydı.app, dist/Ekran-Kaydi-1.1.0.zip ve sürümsüz adlı kopya dist/Ekran-Kaydi.zip
+sh scripts/build-app.sh 1.1.1 1
+# dist/Ekran Kaydı.app, dist/Ekran-Kaydi-1.1.1.zip ve sürümsüz adlı kopya dist/Ekran-Kaydi.zip
 ```
 
 Betik universal `swift build -c release --arch arm64 --arch x86_64` yapar, `.app` paketini kurar,

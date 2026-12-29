@@ -4,7 +4,7 @@
 # Çıktı: dist/Ekran Kaydı.app ve dist/Ekran-Kaydi-<sürüm>.zip
 set -eu
 
-VERSION="${1:-1.1.0}"
+VERSION="${1:-1.1.1}"
 BUILD="${2:-1}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
